@@ -23,8 +23,9 @@
 
 1. เปิด [Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git](https://dash.cloudflare.com/?to=/:account/pages)
 2. เลือก repo `mcsklive/mctreeblock`
-3. ตั้งค่า Build:
-   - **Build command:** (ว่างไว้)
+3. ตั้งค่า Build (Settings → Build & deployments):
+   - **Build command:** `npm run build`
+   - **Deploy command:** **เว้นว่างไว้** (ห้ามใส่ `npx wrangler preview` — นั่นเป็นคำสั่งของ Workers ไม่ใช่ Pages)
    - **Build output directory:** `public`
 4. กด **Create project** — จะได้ URL แบบ `https://mctreeblock.pages.dev`
 

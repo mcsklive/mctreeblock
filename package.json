@@ -4,6 +4,7 @@
   "private": true,
   "description": "ASCII Christmas Tree — static site deployed on Cloudflare Pages",
   "scripts": {
+    "build": "npm run sync",
     "sync": "cp mza-tree-block.html public/index.html && cp mza-tree-block.html public/mza-tree-block.html",
     "dev": "wrangler pages dev public",
     "deploy": "wrangler pages deploy public --project-name=mctreeblock",

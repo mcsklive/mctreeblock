@@ -17,7 +17,8 @@
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
 <div id="setup" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(3,5,11,.78);z-index:10;font-family:'IBM Plex Sans Thai',sans-serif;color:#e8ecf5">
-<form id="setupForm" style="width:min(92vw,420px);background:#0d1322;border:1px solid #2a3350;border-radius:16px;padding:24px;display:grid;gap:14px;box-sizing:border-box">
+<canvas id="setupSnow" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+<form id="setupForm" style="position:relative;width:min(92vw,420px);background:#0d1322;border:1px solid #2a3350;border-radius:16px;padding:24px;display:grid;gap:14px;box-sizing:border-box">
   <h2 style="margin:0;font-size:20px">ตั้งค่าวิดีโอก่อนเริ่ม</h2>
   <label style="display:grid;gap:6px;font-size:14px">คำอวยพร
     <select name="greet" id="greetSel" style="padding:9px;border-radius:8px;background:#161e33;color:#e8ecf5;border:1px solid #2a3350;font:inherit">
@@ -91,7 +92,7 @@ const CFG = new URLSearchParams(location.search);
 for (const [k, v] of Object.entries(PRESETS_URL[CFG.get('preset')] || {})) if (!CFG.has(k)) CFG.set(k, v);
 const NAME = CFG.get('name') || 'Em.Sa';
 // ?setup=0 skips the setup form (it is also skipped for ?export=1 and when the form has just been submitted)
-const SETUP_ON = CFG.get('setup') !== '0' && CFG.get('export') !== '1';
+const SETUP_ON = CFG.get('setup') === '1' && CFG.get('export') !== '1';   // setup form is opt-in: add ?setup=1 to show it
 const BG_THEMES = {
   night: ['#060a18', '#0b1226', '#0a0f1c'], navy: ['#031427', '#0a2a4a', '#06172b'],
   purple: ['#120618', '#24103a', '#170a24'], green: ['#04140c', '#0c2a1a', '#061a10'], red: ['#1a0507', '#3a0c12', '#200a0d'],
@@ -1526,7 +1527,29 @@ function makeRng(seed) {
   const box = document.getElementById('setup'), form = document.getElementById('setupForm');
   const sel = document.getElementById('greetSel'), custom = document.getElementById('greetCustom');
   const q = new URLSearchParams(location.search);
-  if (!q.has('export') && q.get('setup') !== '0') box.style.display = 'flex';
+  if (SETUP_ON) {
+    box.style.display = 'flex';
+    // falling snow behind the setup form
+    const sc = document.getElementById('setupSnow'), sx = sc.getContext('2d');
+    const FL = Array.from({ length: 110 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.6, v: 0.025 + Math.random() * 0.05, w: Math.random() * 6.28, s: 0.3 + Math.random() * 0.6 }));
+    const fit = () => { sc.width = innerWidth; sc.height = innerHeight; };
+    fit(); addEventListener('resize', fit);
+    let last = performance.now();
+    const snowLoop = now => {
+      if (box.style.display === 'none') return;   // stop once the setup is closed
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      sx.clearRect(0, 0, sc.width, sc.height);
+      for (const f of FL) {
+        f.y += f.v * dt; f.w += dt * f.s;
+        if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+        const x = (f.x + Math.sin(f.w) * 0.025) * sc.width, y = f.y * sc.height;
+        sx.fillStyle = `rgba(230,238,250,${0.5 + 0.4 * f.r / 3.6})`;
+        sx.beginPath(); sx.arc(x, y, f.r, 0, 6.283); sx.fill();
+      }
+      requestAnimationFrame(snowLoop);
+    };
+    requestAnimationFrame(snowLoop);
+  }
   sel.addEventListener('change', () => { custom.style.display = sel.value === 'other' ? 'block' : 'none'; });
   form.addEventListener('submit', e => {
     e.preventDefault();
@@ -1539,5 +1562,5 @@ function makeRng(seed) {
   });
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a668afa74d9637d5',t:'MTc5NjcwMDU3MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a668afa74d9637d5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a668bd865f56d037',t:'MTc5NjcwMTEzOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a668bd865f56d037',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

@@ -16,38 +16,6 @@
 </head>
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
-<div id="setup" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(3,5,11,.78);z-index:10;font-family:'IBM Plex Sans Thai',sans-serif;color:#e8ecf5">
-<canvas id="setupSnow" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
-<form id="setupForm" style="position:relative;width:min(92vw,420px);background:#0d1322;border:1px solid #2a3350;border-radius:16px;padding:24px;display:grid;gap:14px;box-sizing:border-box">
-  <h2 style="margin:0;font-size:20px">ตั้งค่าวิดีโอก่อนเริ่ม</h2>
-  <label style="display:grid;gap:6px;font-size:14px">คำอวยพร
-    <select name="greet" id="greetSel" style="padding:9px;border-radius:8px;background:#161e33;color:#e8ecf5;border:1px solid #2a3350;font:inherit">
-      <option value="สุขสันต์วันคริสต์มาส">สุขสันต์วันคริสต์มาส</option>
-      <option value="สวัสดีปีใหม่">สวัสดีปีใหม่</option>
-      <option value="ขอให้โชคดีตลอดปี">ขอให้โชคดีตลอดปี</option>
-      <option value="other">พิมพ์เอง</option>
-    </select></label>
-  <input name="greetCustom" id="greetCustom" maxlength="40" placeholder="พิมพ์คำอวยพร" style="display:none;padding:9px;border-radius:8px;background:#161e33;color:#e8ecf5;border:1px solid #2a3350;font:inherit">
-  <label style="display:grid;gap:6px;font-size:14px">ชื่อคนอวยพร
-    <input name="from" value="เอ็มซ่าส์" maxlength="40" required style="padding:9px;border-radius:8px;background:#161e33;color:#e8ecf5;border:1px solid #2a3350;font:inherit"></label>
-  <label style="display:grid;gap:6px;font-size:14px">สีพื้นหลัง
-    <select name="bg" style="padding:9px;border-radius:8px;background:#161e33;color:#e8ecf5;border:1px solid #2a3350;font:inherit">
-      <option value="night">กลางคืน (น้ำเงินดำ)</option>
-      <option value="navy">น้ำเงินเข้ม</option>
-      <option value="purple">ม่วงเข้ม</option>
-      <option value="green">เขียวเข้ม</option>
-      <option value="red">แดงเข้ม</option>
-    </select></label>
-  <label style="display:grid;gap:6px;font-size:14px">โทนภาพ
-    <select name="theme" style="padding:9px;border-radius:8px;background:#161e33;color:#e8ecf5;border:1px solid #2a3350;font:inherit">
-      <option value="classic">คลาสสิก (แดง ทอง)</option>
-      <option value="gold">ทอง</option>
-      <option value="blue">น้ำเงินหนาว</option>
-      <option value="mono">ขาวดำ</option>
-    </select></label>
-  <button type="submit" style="padding:12px;border-radius:10px;border:0;background:#ffb547;color:#1a1206;font:600 16px 'IBM Plex Sans Thai',sans-serif;cursor:pointer">เริ่มวิดีโอ</button>
-</form>
-</div>
 <div id="card" style="display:none;position:fixed;inset:0;background:rgba(3,5,11,.55);z-index:20;align-items:center;justify-content:center;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">
   <div id="cardBox" style="width:min(88vw,400px);background:linear-gradient(160deg,#fff7e6,#ffe3c2);color:#3a1d12;border-radius:18px;padding:32px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:center;transform:scale(.9);transition:transform .25s ease">
     <div style="font-size:14px;letter-spacing:.08em;color:#9a5b2e">การ์ดอวยพร</div>
@@ -91,8 +59,6 @@ const PRESETS_URL = {
 const CFG = new URLSearchParams(location.search);
 for (const [k, v] of Object.entries(PRESETS_URL[CFG.get('preset')] || {})) if (!CFG.has(k)) CFG.set(k, v);
 const NAME = CFG.get('name') || 'Em.Sa';
-// ?setup=0 skips the setup form (it is also skipped for ?export=1 and when the form has just been submitted)
-const SETUP_ON = CFG.get('setup') === '1' && CFG.get('export') !== '1';   // setup form is opt-in: add ?setup=1 to show it
 const BG_THEMES = {
   night: ['#060a18', '#0b1226', '#0a0f1c'], navy: ['#031427', '#0a2a4a', '#06172b'],
   purple: ['#120618', '#24103a', '#170a24'], green: ['#04140c', '#0c2a1a', '#061a10'], red: ['#1a0507', '#3a0c12', '#200a0d'],
@@ -1432,14 +1398,14 @@ function makeRng(seed) {
   }
 
   // ---------- clock + controls
-  let t = Math.max(0, +(qs.get('t') || 0)), playing = qs.get('pause') !== '1' && !SETUP_ON, prev = performance.now(), snap = true;
+  let t = Math.max(0, +(qs.get('t') || 0)), playing = qs.get('pause') !== '1', prev = performance.now(), snap = true;
   function tick(now) {
     const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
     if (dt > 0) fpsAvg += (Math.min(60, 1 / dt) - fpsAvg) * 0.05;
     if (MUSIC && playing && MUSIC.paused) syncMusic();
     if (MUSIC && playing && Math.abs(MUSIC.currentTime - t) > 0.5) MUSIC.currentTime = t;   // keep the picture on the music
     if (playing) t += dt;   // no restart: the ending (greeting, spinning tree, snow) keeps running
-    // slow phone: thin the needles and snow (never in export)
+    // slow phone: thin the needles and snow
     lodAt += dt; if (lodAt > 2.5) { lodAt = 0; if (fpsAvg < 30 && LOD < 2) LOD++; }
     frame(t, dt, snap); snap = false;
     requestAnimationFrame(tick);
@@ -1507,12 +1473,10 @@ function makeRng(seed) {
     document.getElementById('cardBox').style.transform = 'scale(.9)';
   });
   cv.addEventListener('click', e => { openGiftCard(e); });   // clicking the scene only opens gift boxes; no pause or keyboard shortcuts
-  const EXPORT = qs.get('export') === '1';
   window.__tree = { giftBoxes: () => GIFT_HIT.map(g => giftBox(g, t)), points: N, loop: LOOP, seek: s => { t = s; snap = true; }, frame: () => t,
-    ready: false, renderAt: (tt, first) => { fpsAvg = 30; frame(tt, 1 / 30, !!first); } };
+    renderAt: (tt, first) => { fpsAvg = 30; frame(tt, 1 / 30, !!first); } };
 
   const go = () => {
-    if (EXPORT) { setTimeout(() => { window.__tree.ready = !!(JIMG || !window.joojhome); }, 300); return; }
     requestAnimationFrame(now => { prev = now; tick(now); });
   };
   const fontsIn = Promise.all([document.fonts.load(`26px ${FONT}`), document.fonts.load(`700 26px ${FONT}`),
@@ -1521,46 +1485,5 @@ function makeRng(seed) {
   Promise.race([fontsIn, new Promise(r => setTimeout(r, 2500))]).then(start, start);
 })();
 </script>
-<script>
-// setup form: writes the choices into the URL and reloads the video with them
-(function () {
-  const box = document.getElementById('setup'), form = document.getElementById('setupForm');
-  const sel = document.getElementById('greetSel'), custom = document.getElementById('greetCustom');
-  const q = new URLSearchParams(location.search);
-  if (SETUP_ON) {
-    box.style.display = 'flex';
-    // falling snow behind the setup form
-    const sc = document.getElementById('setupSnow'), sx = sc.getContext('2d');
-    const FL = Array.from({ length: 110 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.6, v: 0.025 + Math.random() * 0.05, w: Math.random() * 6.28, s: 0.3 + Math.random() * 0.6 }));
-    const fit = () => { sc.width = innerWidth; sc.height = innerHeight; };
-    fit(); addEventListener('resize', fit);
-    let last = performance.now();
-    const snowLoop = now => {
-      if (box.style.display === 'none') return;   // stop once the setup is closed
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      sx.clearRect(0, 0, sc.width, sc.height);
-      for (const f of FL) {
-        f.y += f.v * dt; f.w += dt * f.s;
-        if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
-        const x = (f.x + Math.sin(f.w) * 0.025) * sc.width, y = f.y * sc.height;
-        sx.fillStyle = `rgba(230,238,250,${0.5 + 0.4 * f.r / 3.6})`;
-        sx.beginPath(); sx.arc(x, y, f.r, 0, 6.283); sx.fill();
-      }
-      requestAnimationFrame(snowLoop);
-    };
-    requestAnimationFrame(snowLoop);
-  }
-  sel.addEventListener('change', () => { custom.style.display = sel.value === 'other' ? 'block' : 'none'; });
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const d = new FormData(form), p = new URLSearchParams(location.search);
-    const greet = d.get('greet') === 'other' ? (d.get('greetCustom') || '').trim() : d.get('greet');
-    if (greet) p.set('greet', greet);
-    p.set('from', (d.get('from') || '').trim() || 'เอ็มซ่าส์');
-    p.set('bg', d.get('bg')); p.set('theme', d.get('theme')); p.set('setup', '0');
-    location.search = p.toString();
-  });
-})();
-</script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a668bd865f56d037',t:'MTc5NjcwMTEzOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a668bd865f56d037',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a668d79108446420',t:'MTc5NjcwMjIwNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a668d79108446420',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

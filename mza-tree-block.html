@@ -113,8 +113,10 @@ const nextXmasMs = () => {
 //   ?lang=en         English greeting and prompt
 //   ?preset=reels|youtube  ready-made option sets (see below)
 //   ?countdown=0     hide the countdown under the greeting (shown by default)
-//   ?orient=landscape  16:9 frame (1920x1080) with the same tree, greeting, sleigh and snow laid out for a wide screen
-const LAND = CFG.get('orient') === 'landscape';
+//   ?orient=landscape  16:9 frame (1920x1080) with the same tree, greeting, sleigh and snow laid out for a wide screen (automatic on wide windows)
+//   ?orient=portrait   force the 9:16 frame even on a wide window
+// landscape when asked, or automatically when the browser window is wider than tall (?orient=portrait forces portrait)
+const LAND = CFG.get('orient') === 'landscape' || (CFG.get('orient') !== 'portrait' && innerWidth > innerHeight);
 if (LAND) document.documentElement.classList.add('land');
 const HUDON = CFG.get('hud') !== '0', HUDF = Math.max(0.5, Math.min(3, +(CFG.get('hudsize') || 1))), SPIN = +(CFG.get('spin') || (LAND ? 1.2 : 1));
 const LANG = CFG.get('lang') === 'en' ? 'en' : 'th';
@@ -1538,6 +1540,6 @@ function makeRng(seed) {
   });
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a665da641fd3d02e',t:'MTc5NjY3MDg2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a665da641fd3d02e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a668a34ad8d92705',t:'MTc5NjcwMDA2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a668a34ad8d92705',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
